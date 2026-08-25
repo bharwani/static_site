@@ -4,10 +4,7 @@ info:
   description: Mocked endpoints served by server.mjs, exercised by test_endpoints.py
   version: "1.0"
 servers:
-  - url: http://localhost:{port}
-    variables:
-      port:
-        default: "8935"
+  - url: https://abedgewaf2.global.ssl.fastly.net
 paths:
   /api/v1/{resource}:
     get:

@@ -18,10 +18,13 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 API_DIR = Path(__file__).resolve().parent
 DATA_DIR = API_DIR
+
+USER_ID = f"user-{random.randint(10, 99)}"
 
 ENDPOINTS = [
     ("GET", "/api/v1/1"),
@@ -31,10 +34,10 @@ ENDPOINTS = [
     ("POST", "/api/v1/register"),
     ("POST", "/api/v2/login"),
     ("POST", "/api/v2/register"),
-    ("POST", "/api/v2/users/user-42/create"),
-    ("PUT", "/api/v2/users/user-42/update"),
-    ("GET", "/api/v2/users/user-42/read"),
-    ("DELETE", "/api/v2/users/user-42/delete"),
+    ("POST", f"/api/v2/users/{USER_ID}/create"),
+    ("PUT", f"/api/v2/users/{USER_ID}/update"),
+    ("GET", f"/api/v2/users/{USER_ID}/read"),
+    ("DELETE", f"/api/v2/users/{USER_ID}/delete"),
 ]
 
 
@@ -96,32 +99,37 @@ def main():
         proc, base = start_server()
         print(f"Started mock server at {base}")
 
-    failures = total = 0
+    def hit(method, path):
+        url = f"{base}{path}?r={random.randint(0, 999999)}"
+        req = urllib.request.Request(url, method=method)
+        try:
+            with urllib.request.urlopen(req) as res:
+                status, raw = res.status, res.read()
+        except urllib.error.HTTPError as e:
+            status, raw = e.code, e.read()
+        except urllib.error.URLError as e:
+            status, raw = 0, str(e.reason).encode()
+
+        try:
+            body = json.loads(raw)
+        except (ValueError, json.JSONDecodeError):
+            body = None  # non-JSON response (e.g. an http.server 404 HTML page)
+
+        expected = read_data(resolve_key(path))
+        ok = status == 200 and body == expected
+        shown = json.dumps(body) if body is not None else repr(raw[:60])
+        print(f"{'PASS' if ok else 'FAIL'} {method} {url} -> {status} {shown}")
+        return ok
+
+    jobs = [(method, path) for method, path in ENDPOINTS for _ in range(per_endpoint)]
+    total = len(jobs)
+    failures = 0
     try:
-        for method, path in ENDPOINTS:
-            for _ in range(per_endpoint):
-                total += 1
-                url = f"{base}{path}?r={random.randint(0, 999999)}"
-                req = urllib.request.Request(url, method=method)
-                try:
-                    with urllib.request.urlopen(req) as res:
-                        status, raw = res.status, res.read()
-                except urllib.error.HTTPError as e:
-                    status, raw = e.code, e.read()
-                except urllib.error.URLError as e:
-                    status, raw = 0, str(e.reason).encode()
-
-                try:
-                    body = json.loads(raw)
-                except (ValueError, json.JSONDecodeError):
-                    body = None  # non-JSON response (e.g. an http.server 404 HTML page)
-
-                expected = read_data(resolve_key(path))
-                ok = status == 200 and body == expected
-                shown = json.dumps(body) if body is not None else repr(raw[:60])
-                print(f"{'PASS' if ok else 'FAIL'} {method} {url} -> {status} {shown}")
-                if not ok:
-                    failures += 1
+        # ponytail: one thread per request, fine at this volume; switch to a bounded
+        # pool if --requests grows large enough to exhaust sockets/threads.
+        with ThreadPoolExecutor(max_workers=total) as pool:
+            results = pool.map(lambda job: hit(*job), jobs)
+            failures = sum(1 for ok in results if not ok)
     finally:
         if proc:
             proc.terminate()
