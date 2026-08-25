@@ -40,6 +40,14 @@ ENDPOINTS = [
     ("DELETE", f"/api/v2/users/{USER_ID}/delete"),
 ]
 
+# Not in openapi.yaml — no resolve_key mapping, so no expected body to assert against.
+# Hit for coverage/visibility only; never counted toward pass/fail.
+UNDOCUMENTED_ENDPOINTS = [
+    ("GET", "/api"),
+    ("GET", "/api/"),
+    ("GET", "/api/does-not-exist"),
+]
+
 
 # Mirror of resolveKey() in server.mjs: request path -> data-file key.
 def resolve_key(path):
@@ -99,7 +107,7 @@ def main():
         proc, base = start_server()
         print(f"Started mock server at {base}")
 
-    def hit(method, path):
+    def hit(method, path, graded):
         url = f"{base}{path}?r={random.randint(0, 999999)}"
         req = urllib.request.Request(url, method=method)
         try:
@@ -115,13 +123,18 @@ def main():
         except (ValueError, json.JSONDecodeError):
             body = None  # non-JSON response (e.g. an http.server 404 HTML page)
 
+        shown = json.dumps(body) if body is not None else repr(raw[:60])
+        if not graded:
+            print(f"INFO {method} {url} -> {status} {shown}")
+            return True
+
         expected = read_data(resolve_key(path))
         ok = status == 200 and body == expected
-        shown = json.dumps(body) if body is not None else repr(raw[:60])
         print(f"{'PASS' if ok else 'FAIL'} {method} {url} -> {status} {shown}")
         return ok
 
-    jobs = [(method, path) for method, path in ENDPOINTS for _ in range(per_endpoint)]
+    jobs = [(method, path, True) for method, path in ENDPOINTS for _ in range(per_endpoint)]
+    jobs += [(method, path, False) for method, path in UNDOCUMENTED_ENDPOINTS]
     total = len(jobs)
     failures = 0
     try:
@@ -136,7 +149,8 @@ def main():
 
     if failures:
         sys.exit(f"\n{failures}/{total} request(s) failed")
-    print(f"\nAll {total} requests passed ({len(ENDPOINTS)} endpoints x {per_endpoint})")
+    print(f"\nAll {total} requests passed ({len(ENDPOINTS)} endpoints x {per_endpoint}, "
+          f"+{len(UNDOCUMENTED_ENDPOINTS)} undocumented)")
 
 
 if __name__ == "__main__":
