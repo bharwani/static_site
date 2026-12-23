@@ -34,7 +34,7 @@ css/style.css        styles, responsive breakpoints at 1080px / 780px / 640px
 js/main.js            mobile nav toggle + stat count-up animation
 js/api-tests.js       "Run API tests" button — fires real fetch() at the /api endpoints
 images/               logo, hero graphic, section icons (.svg originals + rasterized .jpg copies; index.html uses the .jpg)
-api/v1/, api/v2/      static JSON response files, one per route (v1/1, v2/users/create, ...; no extension)
+api/v1/, api/v2/      static JSON response files, one per route (v1/users/create, v2/users/create, ...; no extension)
 api/server.mjs        stdlib HTTP server: serves the static site + the /api routes
 app.py                Flask host: serves ONLY the /api routes (static served separately by nginx/server.mjs)
 requirements.txt      Python deps for app.py (flask)
@@ -51,7 +51,8 @@ Responses are static JSON files under `api/` (`api/v1/`, `api/v2/`), stored with
 
 Routes (path → file):
 - `/api` and `/api/` → `{"message": "API endpoints"}` (base, no file)
-- `/api/v1/{1,2,3,login,register}/*` → `api/v1/{1,2,3,login,register}`
+- `/api/v1/{login,register}/*` → `api/v1/{login,register}`
+- `/api/v1/{1,2,3,users,products,tables}/:id/{create,update,read,delete}` → `api/v1/{1,2,3,users,products,tables}/{create,update,read,delete}` (id ignored)
 - `/api/v2/{login,register}/*` → `api/v2/{login,register}`
 - `/api/v2/users/:userId/{create,update,read,delete}` → `api/v2/users/{create,update,read,delete}` (userId ignored)
 

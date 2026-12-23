@@ -6,23 +6,390 @@ info:
 servers:
   - url: https://abedgewaf2.global.ssl.fastly.net
 paths:
-  /api/v1/{resource}:
-    get:
-      summary: Fetch a v1 resource
+  /api/v1/1/{id}/create:
+    post:
+      summary: Create 1
       parameters:
-        - name: resource
+        - name: id
           in: path
           required: true
           schema:
             type: string
-            enum: ["1", "2", "3"]
       responses:
         "200":
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/V1Resource"
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/1/{id}/update:
+    put:
+      summary: Update 1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/1/{id}/read:
+    get:
+      summary: Read 1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/1/{id}/delete:
+    delete:
+      summary: Delete 1
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/2/{id}/create:
+    post:
+      summary: Create 2
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/2/{id}/update:
+    put:
+      summary: Update 2
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/2/{id}/read:
+    get:
+      summary: Read 2
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/2/{id}/delete:
+    delete:
+      summary: Delete 2
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/3/{id}/create:
+    post:
+      summary: Create 3
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/3/{id}/update:
+    put:
+      summary: Update 3
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/3/{id}/read:
+    get:
+      summary: Read 3
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/3/{id}/delete:
+    delete:
+      summary: Delete 3
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/users/{id}/create:
+    post:
+      summary: Create users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/users/{id}/update:
+    put:
+      summary: Update users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/users/{id}/read:
+    get:
+      summary: Read users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/users/{id}/delete:
+    delete:
+      summary: Delete users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/products/{id}/create:
+    post:
+      summary: Create products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/products/{id}/update:
+    put:
+      summary: Update products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/products/{id}/read:
+    get:
+      summary: Read products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/products/{id}/delete:
+    delete:
+      summary: Delete products
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/tables/{id}/create:
+    post:
+      summary: Create tables
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/tables/{id}/update:
+    put:
+      summary: Update tables
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/tables/{id}/read:
+    get:
+      summary: Read tables
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
+  /api/v1/tables/{id}/delete:
+    delete:
+      summary: Delete tables
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/V1Action"
   /api/v1/login:
     post:
       summary: v1 login
@@ -139,6 +506,19 @@ components:
           type: string
           example: v1
         resource:
+          type: string
+    V1Action:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        version:
+          type: string
+          example: v1
+        resource:
+          type: string
+        action:
           type: string
     V2Resource:
       type: object

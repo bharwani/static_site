@@ -27,9 +27,30 @@ DATA_DIR = API_DIR
 USER_ID = f"user-{random.randint(10, 99)}"
 
 ENDPOINTS = [
-    ("GET", "/api/v1/1"),
-    ("GET", "/api/v1/2"),
-    ("GET", "/api/v1/3"),
+    ("POST", f"/api/v1/1/{USER_ID}/create"),
+    ("PUT", f"/api/v1/1/{USER_ID}/update"),
+    ("GET", f"/api/v1/1/{USER_ID}/read"),
+    ("DELETE", f"/api/v1/1/{USER_ID}/delete"),
+    ("POST", f"/api/v1/2/{USER_ID}/create"),
+    ("PUT", f"/api/v1/2/{USER_ID}/update"),
+    ("GET", f"/api/v1/2/{USER_ID}/read"),
+    ("DELETE", f"/api/v1/2/{USER_ID}/delete"),
+    ("POST", f"/api/v1/3/{USER_ID}/create"),
+    ("PUT", f"/api/v1/3/{USER_ID}/update"),
+    ("GET", f"/api/v1/3/{USER_ID}/read"),
+    ("DELETE", f"/api/v1/3/{USER_ID}/delete"),
+    ("POST", f"/api/v1/users/{USER_ID}/create"),
+    ("PUT", f"/api/v1/users/{USER_ID}/update"),
+    ("GET", f"/api/v1/users/{USER_ID}/read"),
+    ("DELETE", f"/api/v1/users/{USER_ID}/delete"),
+    ("POST", f"/api/v1/products/{USER_ID}/create"),
+    ("PUT", f"/api/v1/products/{USER_ID}/update"),
+    ("GET", f"/api/v1/products/{USER_ID}/read"),
+    ("DELETE", f"/api/v1/products/{USER_ID}/delete"),
+    ("POST", f"/api/v1/tables/{USER_ID}/create"),
+    ("PUT", f"/api/v1/tables/{USER_ID}/update"),
+    ("GET", f"/api/v1/tables/{USER_ID}/read"),
+    ("DELETE", f"/api/v1/tables/{USER_ID}/delete"),
     ("POST", "/api/v1/login"),
     ("POST", "/api/v1/register"),
     ("POST", "/api/v2/login"),
@@ -51,9 +72,12 @@ UNDOCUMENTED_ENDPOINTS = [
 
 # Mirror of resolveKey() in server.mjs: request path -> data-file key.
 def resolve_key(path):
-    m = re.match(r"^/api/v1/(1|2|3|login|register)(/.*)?$", path)
+    m = re.match(r"^/api/v1/(login|register)(/.*)?$", path)
     if m:
         return f"v1/{m.group(1)}"
+    m = re.match(r"^/api/v1/(1|2|3|users|products|tables)/[^/]+/(create|update|read|delete)/?$", path)
+    if m:
+        return f"v1/{m.group(1)}/{m.group(2)}"
     m = re.match(r"^/api/v2/(login|register)(/.*)?$", path)
     if m:
         return f"v2/{m.group(1)}"
@@ -84,7 +108,7 @@ def start_server():
     base = f"http://localhost:{port}"
     for _ in range(50):
         try:
-            urllib.request.urlopen(f"{base}/api/v1/1", timeout=0.2)
+            urllib.request.urlopen(f"{base}/api/v1/login", timeout=0.2)
             return proc, base
         except (urllib.error.URLError, ConnectionError):
             time.sleep(0.1)
@@ -103,6 +127,8 @@ def main():
 
     proc = None
     base = args.base_url or (f"http://localhost:{args.port}" if args.port else None)
+    if base and not base.startswith(("http://", "https://")):
+        base = f"https://{base}"
     if not base:
         proc, base = start_server()
         print(f"Started mock server at {base}")

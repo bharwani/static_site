@@ -19,7 +19,8 @@ const CONTENT_TYPES = {
 // are ignored — the response is the static object in api/<key>.
 export function resolveKey(path) {
   let m;
-  if ((m = path.match(/^\/api\/v1\/(1|2|3|login|register)(\/.*)?$/))) return `v1/${m[1]}`;
+  if ((m = path.match(/^\/api\/v1\/(login|register)(\/.*)?$/))) return `v1/${m[1]}`;
+  if ((m = path.match(/^\/api\/v1\/(1|2|3|users|products|tables)\/[^/]+\/(create|update|read|delete)\/?$/))) return `v1/${m[1]}/${m[2]}`;
   if ((m = path.match(/^\/api\/v2\/(login|register)(\/.*)?$/))) return `v2/${m[1]}`;
   if ((m = path.match(/^\/api\/v2\/users\/[^/]+\/(create|update|read|delete)\/?$/))) return `v2/users/${m[1]}`;
   return null;

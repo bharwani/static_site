@@ -20,9 +20,12 @@ app = Flask(__name__, static_folder=None)
 
 # Mirror of resolveKey() in api/server.mjs: request path -> data-file key under api/.
 def resolve_key(path):
-    m = re.match(r"^/api/v1/(1|2|3|login|register)(/.*)?$", path)
+    m = re.match(r"^/api/v1/(login|register)(/.*)?$", path)
     if m:
         return f"v1/{m.group(1)}"
+    m = re.match(r"^/api/v1/(1|2|3|users|products|tables)/[^/]+/(create|update|read|delete)/?$", path)
+    if m:
+        return f"v1/{m.group(1)}/{m.group(2)}"
     m = re.match(r"^/api/v2/(login|register)(/.*)?$", path)
     if m:
         return f"v2/{m.group(1)}"
