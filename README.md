@@ -41,7 +41,6 @@ requirements.txt      Python deps for app.py (flask)
 Dockerfile            containerized Flask host (gunicorn on 8935)
 api/server.test.mjs   unit test for path-to-file routing (node api/server.test.mjs)
 api/test-endpoints.mjs CLI smoke/volume test that hits every endpoint over real HTTP (see below)
-api/test_endpoints.py  Python twin of test-endpoints.mjs (same flags)
 api/hit_endpoints.py   hit every /api endpoint N times against a live domain (DOMAIN COUNT)
 ```
 
@@ -72,8 +71,6 @@ node api/test-endpoints.mjs                      # spins up its own server, hits
 node api/test-endpoints.mjs --requests=50        # volume test, 50 requests/endpoint
 REQUESTS_PER_ENDPOINT=50 node api/test-endpoints.mjs   # same, via env var
 node api/test-endpoints.mjs --base-url=http://localhost:8935   # hit an already-running server
-python3 api/test_endpoints.py                    # Python twin, same flags (--requests / --base-url)
-python3 api/test_endpoints.py --port=8935        # target an already-running server (no spawn)
 python3 api/hit_endpoints.py <server> 5    # hit each endpoint 5x on a live domain (https by default; localhost/host:port -> http)
 ```
 

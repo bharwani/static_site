@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Mock API
-  description: Mocked endpoints served by server.mjs, exercised by test_endpoints.py
+  description: Mocked endpoints served by server.mjs, exercised by test-endpoints.mjs and hit_endpoints.py
   version: "1.0"
 servers:
   - url: https://randomizerapi.secureedge.xyz

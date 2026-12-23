@@ -172,10 +172,45 @@ redirect. Renewal is automatic via `certbot.timer` (verify: `sudo certbot renew 
 > Let's Encrypt no longer stores an account contact email — the field showing `none`
 > is expected. Use `--register-unsafely-without-email`.
 
-## 6. Adding another domain
+## 6. Adding another domain (fully independent)
 
-Repeat step 4 (layout B) in a new `conf.d/DOMAIN.conf`, then step 5 for that domain.
-Each domain gets its own vhost + cert; DNS for each must point at the server.
+Give the new domain its own code checkout, venv, systemd unit/port, and static doc
+root — so redeploying or restarting it never touches an existing domain on the same
+box. Don't reuse another domain's `~/website`, doc root, or systemd unit.
+
+```
+# 1. Own checkout + venv (repeat steps 1-2 into a new directory)
+rsync -az --exclude '.git' --exclude '.venv' ./ SERVER:~/DOMAIN-site/
+ssh SERVER 'cd ~/DOMAIN-site && python3 -m venv .venv && \
+  .venv/bin/pip install -r requirements.txt gunicorn'
+
+# 2. Own systemd unit on a free port (pick the next unused 89xx port)
+sudo tee /etc/systemd/system/DOMAIN-site.service >/dev/null <<'UNIT'
+[Unit]
+Description=DOMAIN site (Flask via gunicorn)
+After=network.target
+
+[Service]
+User=YOURUSER
+WorkingDirectory=/home/YOURUSER/DOMAIN-site
+ExecStart=/home/YOURUSER/DOMAIN-site/.venv/bin/gunicorn --bind 127.0.0.1:PORT --workers 2 app:app
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload && sudo systemctl enable --now DOMAIN-site.service
+
+# 3. Own static doc root
+sudo mkdir -p /var/www/DOMAIN-site
+sudo cp ~/DOMAIN-site/index.html /var/www/DOMAIN-site/
+sudo cp -r ~/DOMAIN-site/css ~/DOMAIN-site/js ~/DOMAIN-site/images /var/www/DOMAIN-site/
+```
+
+Then step 4 (layout B, `root /var/www/DOMAIN-site`, proxy blocks pointing at
+`127.0.0.1:PORT`) in a new `conf.d/DOMAIN.conf`, then step 5 for that domain. Each
+domain gets its own vhost + cert + service + doc root; DNS for each must point at
+the server.
 
 ## 7. Redeploy after code changes
 
@@ -220,6 +255,6 @@ the box, never in the repo) to report to the console or block.
 - **certbot/gunicorn output buried in DEBUG lines.** A Datadog `ddtrace` wrapper floods
   stdout — filter with `grep -viE "ddtrace|telemetry|DEBUG|dd\."`.
 - **`nginx` not on `$PATH` over SSH.** Use `/usr/sbin/nginx` or `sudo nginx`.
-- **Verify a route end to end:** `python3 api/test_endpoints.py --base-url=https://YOURDOMAIN`,
-  or hit every endpoint N times against the live domain: `python3 api/hit_endpoints.py YOURDOMAIN 5`
-  (https by default; `localhost`/`host:port` default to http).
+- **Verify a route end to end:** `python3 api/hit_endpoints.py YOURDOMAIN 5`
+  (hits every endpoint N times against the live domain;
+  https by default; `localhost`/`host:port` default to http).
